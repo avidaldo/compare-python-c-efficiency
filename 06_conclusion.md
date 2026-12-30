@@ -2,7 +2,7 @@
 
 ## The puzzle
 
-Notebook 01 showed that Python is one of the slowest mainstream languages: an interpreted loop runs tens of times slower than the same loop compiled from C. Notebook 02 showed that AI is, above all, matrix multiplication, repeated trillions of times. So how can Python be the main language of AI?
+Notebook 01 showed that Python is one of the slowest mainstream languages: an interpreted loop runs tens of times slower than the same loop compiled from C. Notebook 02 showed that AI is, above all, matrix multiplication: trillions of multiplications and additions. So how can Python be the main language of AI?
 
 ## The answer: Python describes, compiled code computes
 
@@ -24,23 +24,25 @@ This is what it means to call Python a **glue language**: it connects fast compo
 
 ## The journey in numbers
 
-The same matrix multiplication, measured in these notebooks on the author's computer (an AMD Ryzen 9 9900X processor with 12 cores and an NVIDIA GeForce RTX 5060 Ti graphics card). Your numbers will be different, but the proportions will be similar.
+The same operation, on matrices of 256 × 256 (Python and C), 1024 × 1024 (NumPy) and 4096 × 4096 (GPU), measured in these notebooks on the author's computer (an AMD Ryzen 9 9900X processor with 12 cores and an NVIDIA GeForce RTX 5060 Ti graphics card). Your numbers will be different, and the distance between the CPU rows and the GPU rows depends on your processor and your graphics card.
 
 | Notebook | How the matrices were multiplied | GFLOPS | Compared with pure Python |
 |---|---|---|---|
 | 03 | Pure Python, three nested loops | 0.11 | 1× |
-| 03 | C, the same three loops | 2.4 | about 20× |
+| 03 | C, the same three loops | 2.5 | about 20× |
 | 03 | C, loops reordered to read memory in order | 35 | about 300× |
-| 04 | NumPy (BLAS, all CPU cores) | 500 | about 5,000× |
+| 04 | NumPy (BLAS, all CPU cores) | 1,000 | about 10,000× |
 | 05 | Our CUDA kernel on the GPU (32-bit numbers) | 1,500 | about 15,000× |
 | 05 | cuBLAS on the GPU (32-bit numbers) | 17,000 | about 150,000× |
 | 05 | cuBLAS on the GPU (16-bit numbers, tensor cores) | 49,000 | about 450,000× |
 
-From the first row to the last, the same operation runs almost half a million times faster. And every row from NumPy downwards was started with a single line of Python.
+The first four rows use 64-bit numbers; with 32-bit ones, NumPy reaches about 1,800, slightly more than our kernel.
+
+From the first row to the last, the same operation runs almost half a million times faster; part of that gain comes from using 16-bit numbers instead of 64-bit ones. And every row after the first was started from Python, with a single call to compiled code.
 
 ## What happens in a real AI workflow
 
-Consider one step of training a neural network with PyTorch. In Python, the programmer writes something like "take this batch of examples, pass it through the model, measure the error, adjust the weights". Each of those phrases is one or a few Python calls. Behind them, PyTorch's C++ core decides what to do, and cuBLAS and other CUDA libraries perform billions of multiplications on the GPU. The Python part of each step takes microseconds; the GPU part takes milliseconds. Python's slowness is simply not where the time goes.
+Consider one step of training a neural network with PyTorch. In Python, the programmer writes something like "take this batch of examples, pass it through the model, measure the error, adjust the weights". Each of those phrases is one or a few Python calls. Behind them, PyTorch's C++ core decides what to do, and cuBLAS and other CUDA libraries perform billions of multiplications on the GPU. Each call costs Python microseconds; with batches of a useful size, the GPU's work takes far longer. Python's slowness is simply not where the time goes.
 
 The same is true outside deep learning: pandas runs its table operations in C, and scikit-learn trains its models in Cython, C and C++.
 

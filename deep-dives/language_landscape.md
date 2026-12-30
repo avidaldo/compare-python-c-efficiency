@@ -83,7 +83,7 @@ It follows the same pattern as Numba (deep dive [Compiling Python](compiling_pyt
 | Role in AI | Tools and infrastructure rather than models: `uv` and `ruff` (tools for Python developers), Polars (fast data tables), Hugging Face's `tokenizers` (splitting text into tokens) and `safetensors` (storing model weights), servers that run models |
 | Strengths | C-level speed with memory safety checked by the compiler; an excellent package manager (Cargo); easy to call from Python |
 | Weaknesses | Hard to learn; a small ecosystem for numerical computing and deep learning |
-| Why Python stays on top | Rust is increasingly used to build *tools for Python*, making Python better instead of replacing it |
+| Why Python stays on top | Rust is used to build *tools for Python*, making Python better instead of replacing it |
 
 This project is an example: `uv`, the tool that installed every dependency here, is written in Rust.
 
@@ -155,16 +155,16 @@ Measured with this project's notebooks on the author's machine ("Where" names th
 | PyPy, naive loop | compiling_python | float64 | 256 | 1.6 |
 | C `ikj` order, `-O3` | 03 | float64 | 1024 | 36 |
 | Numba / Cython with types, `ikj` | compiling_python | float64 | 256 | 34–40 |
-| Numba, parallel | compiling_python | float64 | 1024 | 118 |
-| NumPy (OpenBLAS), 1 thread | inside_blas | float64 | 4096 | 131 |
+| Numba, parallel | compiling_python | float64 | 1024 | 103 |
+| NumPy (OpenBLAS), 1 thread | inside_blas | float64 | 4096 | 132 |
 | GPU, PyTorch | gpu_performance | float64 | 4096 | 360 |
-| NumPy (OpenBLAS), all threads | inside_blas | float64 | 4096 | about 900 |
-| CPU, NumPy or PyTorch, all cores | 05 | float32 | 4096 | 1,400–1,800 |
+| NumPy (OpenBLAS), all threads | inside_blas | float64 | 4096 | 860 |
+| CPU, NumPy or PyTorch, all cores | 05, gpu_performance | float32 | 4096 | 1,000–1,800 |
 | Naive CUDA kernel | 05 | float32 | 4096 | 1,500 |
 | GPU, cuBLAS | 05 | float32 | 4096 | 17,100 |
-| GPU, TF32 on tensor cores | gpu_performance | TF32 | 4096 | 24,800 |
+| GPU, TF32 on tensor cores | gpu_performance | TF32 | 4096 | 24,600 |
 | Triton kernel | gpu_performance | float16 | 4096 | 47,300 |
-| GPU, float16 on tensor cores | 05 | float16 | 4096 | 49,100 |
+| GPU, float16 on tensor cores | 05 | float16 | 4096 | 49,200 |
 
 From the first row to the last, the same mathematical operation runs about **500,000 times faster**, almost six orders of magnitude:
 

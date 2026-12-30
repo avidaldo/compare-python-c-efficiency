@@ -47,7 +47,7 @@ Requirements outside Python:
 
 - **A C compiler (`gcc`)** for the C and Cython parts. Linux and macOS usually have one; on Windows, use WSL or Google Colab.
 - **An NVIDIA GPU** for `05_gpus_and_cuda` and the GPU deep dive. Without one, upload the notebook to Google Colab and choose a GPU runtime; neither depends on other files of this project.
-- **PyPy** is downloaded automatically by `uv` the first time the Compiling Python deep dive needs it.
+- **PyPy** is downloaded automatically by `uv` the first time the Compiling Python deep dive needs it: without `uv`, that part of the notebook and the comparison after it can't run.
 
 PyTorch is a large download on Linux, because it bundles the GPU libraries.
 
@@ -69,4 +69,4 @@ compare-python-c-efficiency/
 
 ## How measurements are made
 
-Every implementation is checked against NumPy (`np.allclose`) before it is timed. Times are the median of several runs after a warm-up run, and GPU timings wait for the GPU to finish before stopping the clock. Speed is reported in GFLOPS (TFLOPS on the GPU), counting $2n^3$ operations per $n \times n$ product. Results vary between machines: compare ratios between implementations, not absolute numbers.
+Almost every implementation is checked against NumPy (`np.allclose`). Times are the median of several runs after a warm-up run, except for the slowest ones, which are measured once, and GPU timings wait for the GPU to finish before stopping the clock. Speed is reported in GFLOPS (TFLOPS on the GPU), counting $2n^3$ operations per $n \times n$ product. Results vary between machines: compare ratios between implementations, not absolute numbers.
